@@ -1,0 +1,125 @@
+\documentclass[tikz,border=20pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{calc, angles, quotes, arrows.meta, positioning}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth,
+    vector/.style={->, thick},
+    axis/.style={->, thick},
+    dashline/.style={dashed, thin}
+]
+
+% Global Frame
+\draw[axis] (-3,-3) -- (17,-3) node[below] {$X$};
+\draw[axis] (-3,-3) -- (-3,8) node[left] {$Y$};
+\node[below left] at (-3,-3) {$O$};
+
+% Vehicle parameters
+\def\yaw{15}
+\coordinate (CG) at (6,1.5);
+\def\a{5.5}
+\def\b{5}
+\def\deltaf{25}
+\def\deltar{-15}
+
+\begin{scope}[shift={(CG)}, rotate=\yaw]
+    % Origin o
+    \node[below right] at (0,0) {$o$};
+    
+    % Vehicle axes
+    \draw[axis] (-\b-2.5, 0) -- (\a+4.5, 0) node[below] {$x$};
+    \draw[axis] (0, 0) -- (0, 4.5) node[right] {$y$};
+    
+    % x dot, y dot vectors
+    \draw[vector] (1.5, 0) -- (2.5, 0) node[below] {$\dot{x}$};
+    \draw[vector] (0, 1.5) -- (0, 2.5) node[right] {$\dot{y}$};
+    
+    % phi dot - curved arrow around origin
+    \draw[vector] (-0.8, -0.6) arc (-140:140:0.9) node[above left] {$\dot{\varphi}$};
+    
+    % Distances a and b
+    \draw[dashline] (0,0) -- (0, -2.5);
+    \draw[dashline] (\a,0) -- (\a, -2.5);
+    \draw[dashline] (-\b,0) -- (-\b, -2.5);
+    
+    \draw[<->] (0, -2.2) -- (\a, -2.2) node[midway, below] {$a$};
+    \draw[<->] (-\b, -2.2) -- (0, -2.2) node[midway, below] {$b$};
+    
+    % --- Front Wheel ---
+    \begin{scope}[shift={(\a, 0)}]
+        % Front wheel steering angle reference
+        \draw[dashline] (0,0) -- (3,0); 
+        \draw[->,blue] (3.0, 0) arc (0:\deltaf:3.0) node[midway, above right] {$\delta_f$};
+        
+        \begin{scope}[rotate=\deltaf]
+            % Draw wheel (centered at origin)
+            \draw[thick, rounded corners=5pt] (-1.4, -0.35) rectangle (1.4, 0.35);
+            %\draw[thin] (-1.3, -0.2) -- (1.3, -0.2);
+            %\draw[thin] (-1.3, 0.2) -- (1.3, 0.2);
+            
+            % Wheel axes extending
+            \draw[dashline] (0,0) -- (4.5,0);
+           
+            % Forces in wheel frame
+            \draw[vector] (-2,0) node[left]{$F_{lf}$} -- (0, 0) ;
+            \draw[vector] (0,0)  -- (0, 2) node[above] {$F_{cf}$};
+            
+            % Velocity vectors
+            \def\alphaf{-17.5} % angle between wheel and vf
+            \draw[vector] (0,0) -- (\alphaf:4.5) node[below right] {$v_f$};
+            
+            % Components of vf
+            \draw[vector] (0,0) -- ({4.5*cos(\alphaf)}, 0) node[above left] {$v_{lf}$};
+            \draw[vector] (0,0) -- (0, {4.5*sin(\alphaf)}) node[below right] {$v_{cf}$};
+            
+            % Dashed projection lines for vf
+            \draw[dashline] ({4.5*cos(\alphaf)}, 0) -- (\alphaf:4.5);
+            \draw[dashline] (0, {4.5*sin(\alphaf)}) -- (\alphaf:4.5);
+            
+            % alpha_f arc
+            \draw[->,red] (2.0, 0) arc (0:\alphaf:2.0) node[midway,right = -0.1cm] {$\alpha_f$};
+        \end{scope}
+        
+        % Forces in vehicle frame
+        \draw[vector,green!70!black] (0,0) -- (2.3, 0) node[below left = 0.1cm,yshift=-0.1cm] {$F_{xf}$};
+        \draw[vector] (0,0) -- (0, 1.5) node[right] {$F_{yf}$};
+        
+        % Mark origin of wheel
+        \fill (0,0) circle (1.5pt);
+    \end{scope}
+    
+    % --- Rear Wheel ---
+    \begin{scope}[shift={(-\b, 0)}]
+        % Rear wheel steering angle 
+        \draw[dashline] (1.75,0) -- (0,0); 
+        \draw[<-] (1.75, 0) arc (0:\deltar:1.75) node[midway, right, yshift=0pt] {$\delta_r$};
+        
+        \begin{scope}[rotate=\deltar]
+            % Draw wheel
+            \draw[thick, rounded corners=5pt] (-1.4, -0.35) rectangle (1.4, 0.35);
+            %\draw[thin] (-1.3, -0.2) -- (1.3, -0.2);
+            %\draw[thin] (-1.3, 0.2) -- (1.3, 0.2);
+            
+            % Wheel axes extending backwards
+            \draw[dashline] (0,0) -- (3,0);
+            
+            % Forces in wheel frame
+            \draw[vector] (-2,0) node[above left] {$F_{lr}$} -- (0, 0);
+            \draw[vector] (0,-2) node[below left] {$F_{cr}$} -- (0, 0);
+        \end{scope}
+        
+        % Forces in vehicle frame
+        \draw[vector] (0,0) -- (3, 0) node[below right] {$F_{xr}$};
+        \draw[vector] (0,0) -- (0, 2) node[left] {$F_{yr}$};
+        
+        % Mark origin of wheel
+        \fill (0,0) circle (1.5pt);
+    \end{scope}
+    
+    % Mark CG
+    \fill (0,0) circle (1.5pt);
+    
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
